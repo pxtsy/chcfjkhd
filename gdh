@@ -1,0 +1,60 @@
+# Parameters (mm)
+chassis_length = 400
+chassis_width = 280
+chassis_height = 80
+
+intake_dia = 40
+intake_width = 150
+
+conveyor_width = 80
+conveyor_height = 160
+
+tray_length = 140
+tray_width = 140
+tray_thickness = 5
+slot_dia = 50
+slot_spacing = 60
+
+bin_w = 60
+bin_h = 80
+bin_d = 60
+
+flywheel_dia = 120
+flywheel_width = 20
+flywheel_gap = 10
+
+# --- Base chassis ---
+chassis = cq.Workplane("XY").box(chassis_length, chassis_width, chassis_height, centered=(True, True, False))
+
+# --- Intake roller ---
+intake = cq.Workplane("XY").circle(intake_dia/2).extrude(intake_width)
+intake = intake.translate((chassis_length/2 + 20, 0, intake_dia/2))
+
+# --- Conveyor (block representation) ---
+conveyor = cq.Workplane("XY").box(40, conveyor_width, conveyor_height, centered=(True, True, False))
+conveyor = conveyor.translate((chassis_length/2 - 40, 0, chassis_height/2 + conveyor_height/2))
+
+# --- Sorting tray ---
+tray = cq.Workplane("XY").box(tray_length, tray_width, tray_thickness, centered=(True, True, False))
+tray = tray.translate((0, 0, chassis_height + conveyor_height))
+# Slots
+for i in [-slot_spacing/2, slot_spacing/2]:
+    tray = tray.faces(">Z").workplane().center(i, 0).hole(slot_dia)
+
+# --- Bins under tray ---
+binA = cq.Workplane("XY").box(bin_w, bin_d, bin_h, centered=(True, True, False))
+binB = binA
+binA = binA.translate((-slot_spacing/2, 0, chassis_height/2))
+binB = binB.translate((slot_spacing/2, 0, chassis_height/2))
+
+# --- Flywheel launcher ---
+fly1 = cq.Workplane("XY").circle(flywheel_dia/2).extrude(flywheel_width)
+fly2 = fly1.translate((0, flywheel_gap, 0))
+fly1 = fly1.translate((chassis_length/2 - 100, chassis_width/2 + 40, chassis_height/2))
+fly2 = fly2.translate((chassis_length/2 - 100, chassis_width/2 + 40, chassis_height/2))
+
+# --- Assemble ---
+assembly = chassis.union(intake).union(conveyor).union(tray).union(binA).union(binB).union(fly1).union(fly2)
+
+# --- Export STEP ---
+cq.exporters.export(assembly, "ftc_robot_sorter_launcher.step")
