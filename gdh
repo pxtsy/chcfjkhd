@@ -58,3 +58,6 @@ assembly = chassis.union(intake).union(conveyor).union(tray).union(binA).union(b
 
 # --- Export STEP ---
 cq.exporters.export(assembly, "ftc_robot_sorter_launcher.step")
+
+show_object(assembly)
+
